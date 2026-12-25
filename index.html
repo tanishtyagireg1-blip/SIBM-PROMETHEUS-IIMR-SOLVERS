@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Copilot prototype</title>
+<meta name="claude:search" content="An interactive product prototype of an enterprise AI copilot redesigned around trust: propose, prove, permit. Visitors switch between today's blind confirm dialog and a change request with sources, reviewer and a cancel window, test approval limits, promote workflows, read an audit ledger and run an adoption impact simulator. Ice-blue product mock-up with sample data, like a clickable case-competition demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0b3140);--soft:light-dark(#eef8fb,#0f3a4b);--line:light-dark(#b9dbe6,#1d4c5e);--mut:light-dark(#3f6170,#9ec3d0);--pink:#ff2e7e;--pinkt:light-dark(#ffe3ee,#4a1730);--ok:light-dark(#08794d,#4fd39b);--okt:light-dark(#dcf5ea,#123f30);--warn:light-dark(#a35c00,#f2b14c);--warnt:light-dark(#fff0d9,#45320f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top p{margin:10px 0 0;max-width:62ch;color:var(--mut)}
+.cred{font-size:14px;color:var(--mut);text-align:right}
+.links{display:flex;gap:8px;margin-top:22px;padding-bottom:4px}
+.links a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:999px;font-size:14px;font-weight:600}
+</style>
+<header class="band" style="padding-bottom:12px">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Propose. Prove. Permit.</h1>
+    <p>A clickable prototype of Meridian's AI Copilot, redesigned so employees can verify, preview and share accountability for what it does, without changing the model underneath.</p>
+   </div>
+   <div class="cred">Team Solvers · IIM Ranchi<br>Prometheus 2027 · Round 2</div>
+  </div>
+  <nav class="links scroll" aria-label="Sections">
+   <a href="#prototype">The confirm moment</a><a href="#authority">Approval limits</a><a href="#record">Track record</a><a href="#ledger">Ledger</a><a href="#impact">Impact simulator</a><a href="#diagnosis">Pilot diagnosis</a>
+  </nav>
+ </div>
+</header>
+
+<style>
+#prototype{padding-top:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{border:0;background:transparent;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.win{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -24px rgba(6,34,46,.45);overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.app{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr)}
+@media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}}
+.rec{padding:16px;border-right:1px solid var(--line);font-size:14px}
+.rec h3{font-size:19px;margin-bottom:10px}
+.rec dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px}
+.rec dt{color:var(--mut)}.rec dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.hl{background:var(--warnt);color:var(--warn);padding:0 6px;border-radius:6px}
+.done{background:var(--okt);color:var(--ok);padding:0 6px;border-radius:6px}
+.pane{padding:16px;display:grid;gap:12px;font-size:14px}
+.n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#fff;font-size:12px;font-weight:700;flex:none}
+.sug{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.cr{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.crh{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--soft);font-weight:700;font-size:13px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line)}
+.diff s{color:var(--pink)}.diff b{color:var(--ok)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.t-src{background:var(--okt);color:var(--ok)}.t-ai{background:var(--warnt);color:var(--warn)}.t-risk{background:var(--pinkt);color:var(--pink)}
+.q{font-size:13px;color:var(--mut);margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line);align-items:center}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:13px;font-weight:600;color:var(--mut)}
+.chat{display:grid;gap:10px}
+.msg{padding:10px 12px;border-radius:12px;max-width:90%}
+.me{background:var(--soft);justify-self:end}.bot{background:var(--card);border:1px solid var(--line)}
+.dlg{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:var(--card)}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.notes div{background:var(--pinkt);color:var(--pink);font-weight:700;font-size:13px;padding:8px 10px;border-radius:10px}
+.side h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+.side p{color:var(--mut);margin:0 0 14px}
+.lev{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.lev li{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.lev b{display:block}
+.lev small{color:var(--mut)}
+.stat{margin-top:14px;padding:14px;border-radius:12px;background:var(--ink);color:var(--bg)}
+.stat strong{font-family:"Space Grotesk";font-size:34px;display:block;line-height:1}
+</style>
+<section class="band" id="prototype">
+ <div class="wrap hero">
+  <div>
+   <div class="seg" role="group" aria-label="Version">
+    <button id="m-new" aria-pressed="true">Redesigned Copilot</button>
+    <button id="m-old" aria-pressed="false">Today's Copilot</button>
+   </div>
+   <div class="win">
+    <div class="bar"><i></i><i></i><i></i><span>Meridian · Procurement · Vendor record</span></div>
+    <div class="app">
+     <div class="rec">
+      <h3>Acme Supplies Ltd</h3>
+      <dl>
+       <dt>Vendor ID</dt><dd>V-20418</dd>
+       <dt>Category</dt><dd>Packaging</dd>
+       <dt>Payment terms</dt><dd><span id="terms" class="hl">Net 30</span></dd>
+       <dt>Contract</dt><dd>Contract_Acme_v3.pdf</dd>
+       <dt>Record owner</dt><dd>You, Procurement Executive</dd>
+      </dl>
+     </div>
+     <div class="pane" id="pane"></div>
+    </div>
+   </div>
+   <p class="q">Sample data for illustration. Timers run in seconds here; the product's cancel window is 10 minutes.</p>
+  </div>
+  <aside class="side">
+   <h2 id="s-title">What changed at the moment of truth</h2>
+   <p id="s-sub">Each numbered element answers a question that made 26% of pilot users quit at "Confirm".</p>
+   <ul class="lev" id="levers"></ul>
+  </aside>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.sec h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+.sec .lead{color:var(--mut);margin:0 0 18px;max-width:64ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+select,input[type=search]{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
+input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
+.out{font-family:"Space Grotesk";font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.05}
+.chipbig{display:inline-block;padding:8px 14px;border-radius:999px;font-weight:700;font-size:15px}
+.scale{position:relative;height:56px;margin-top:18px}
+.scale .z{position:absolute;top:18px;height:14px;border-radius:4px}
+.scale .m{position:absolute;top:8px;width:3px;height:34px;background:var(--ink)}
+.scale .lab{position:absolute;top:40px;font-size:12px;color:var(--mut);white-space:nowrap;transform:translateX(-50%)}
+.rules{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;font-size:14px}
+.rules li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+</style>
+<section class="band sec" id="authority" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Permit: the Copilot borrows your approval limits</h2>
+  <p class="lead">No new risk taxonomy for IT. The Copilot inherits the requester's existing delegation-of-authority limit, capped lower, and anything above it goes up the approval chain the company already runs.</p>
+  <div class="two">
+   <div class="card" style="background:var(--soft)">
+    <label for="a-role">Requested by</label>
+    <select id="a-role"></select>
+    <label for="a-act">Action</label>
+    <select id="a-act"></select>
+    <div id="amtbox">
+     <label for="a-amt">Purchase request value: <span id="a-amtv"></span></label>
+     <input type="range" id="a-amt" min="10000" max="1500000" step="10000" value="120000">
+    </div>
+   </div>
+   <div class="card">
+    <div class="status">What the Copilot does</div>
+    <div style="margin:8px 0 6px"><span class="chipbig" id="a-chip"></span></div>
+    <div id="a-why" style="font-size:15px"></div>
+    <div class="scale" id="a-scale"></div>
+    <ul class="rules" id="a-rules"></ul>
+   </div>
+  </div>
+  <p class="q">Sample roles and limits for illustration.</p>
+ </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.meter{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px;min-width:80px}
+.meter i{display:block;height:100%;background:var(--pink)}
+.ck{font-size:13px;color:var(--mut)}.ck b{color:var(--ok)}.ck em{font-style:normal;color:var(--pink);font-weight:600}
+.sm{min-height:40px;padding:6px 12px;font-size:14px}
+</style>
+<section class="band sec" id="record">
+ <div class="wrap">
+  <h2>Prove: autonomy is earned per workflow</h2>
+  <p class="lead">Each workflow starts as drafts only. The Copilot prepares, the person acts, and the match rate builds a track record. A manager promotes a workflow only when it passes Gate 1: at least 50 runs, 90% matched, zero critical misses.</p>
+  <div class="card scroll">
+   <table class="stack" id="t-rec">
+    <thead><tr><th>Workflow</th><th>Track record</th><th>Gate 1</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody></tbody>
+   </table>
+  </div>
+  <p class="q">Sample track records. "Simulate 10 runs" adds ten drafts at a 90% match rate.</p>
+ </div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpis div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.kpis strong{font-family:"Space Grotesk";font-size:28px;display:block;line-height:1.1}
+.kpis span{font-size:13px;color:var(--mut)}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-bottom:12px}
+@media(max-width:600px){.filters{grid-template-columns:minmax(0,1fr)}}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.s-c{background:var(--okt);color:var(--ok)}.s-w{background:var(--warnt);color:var(--warn)}.s-x{background:var(--pinkt);color:var(--pink)}.s-a{background:var(--soft);color:var(--mut)}
+</style>
+<section class="band sec" id="ledger" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Permit: one ledger for managers and IT</h2>
+  <p class="lead">Built from action logs the platform already keeps: who asked, what changed, which source it came from, who approved, and whether it was cancelled in the window. It answers the IT Admin's question in one screen.</p>
+  <div class="kpis" id="l-kpis"></div>
+  <div class="filters">
+   <div><label for="l-st" style="margin-top:0">Status</label><select id="l-st"><option>All</option><option>Committed</option><option>Waiting for review</option><option>Cancelled in window</option><option>Rejected</option><option>Auto-submitted</option></select></div>
+   <div><label for="l-q" style="margin-top:0">Search</label><input type="search" id="l-q" placeholder="Vendor, person or workflow"></div>
+  </div>
+  <div class="scroll">
+   <table class="stack" id="t-led">
+    <thead><tr><th>When</th><th>Requested by</th><th>Workflow</th><th>Change</th><th>Source</th><th>Approved by</th><th>Status</th></tr></thead>
+    <tbody></tbody>
+   </table>
+  </div>
+  <p class="q">Sample ledger entries. Approving the change request above adds a live row here.</p>
+ </div>
+</section>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+.sl{display:grid;gap:4px;margin-bottom:10px}
+.sl label{margin:0;display:flex;justify-content:space-between;gap:8px}
+.sl label span{color:var(--pink)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.big>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.big span{font-size:13px;color:var(--mut);display:block}
+.big em{font-style:normal;font-size:13px;color:var(--ok);font-weight:600}
+.fun{display:grid;gap:12px}
+.fr{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+@media(max-width:600px){.fr{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:4px}
+.b{height:18px;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:12px;font-weight:700;color:#fff;min-width:42px;transition:width .3s}
+.b.now{background:#7a97a3}.b.new{background:var(--pink)}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.reset{margin-top:6px}
+</style>
+<section class="band sec" id="impact">
+ <div class="wrap">
+  <h2>Impact simulator: what the redesign is worth</h2>
+  <p class="lead">Move the assumptions and watch the pilot funnel and buyer value respond. Defaults match the targets in our deck; every slider is an assumption, not a measured result.</p>
+  <div class="sim">
+   <div class="card" id="sliders"></div>
+   <div>
+    <div class="big" id="outs"></div>
+    <div class="card">
+     <div class="key"><span><i style="background:#7a97a3"></i>Pilot today</span><span><i style="background:var(--pink)"></i>With redesign</span></div>
+     <div class="fun" id="fun"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.diag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.diag{grid-template-columns:minmax(0,1fr)}}
+.leak{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.leak strong{font-family:"Space Grotesk";font-size:40px;color:var(--pink);line-height:1;display:block}
+.leak h3{font-size:20px;margin:8px 0 6px}
+.leak p{margin:0;font-size:14px;color:var(--mut)}
+.leak .fix{margin-top:10px;font-size:14px;color:var(--ink)}
+.segs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+@media(max-width:800px){.segs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.segs div{background:var(--soft);border-radius:12px;padding:12px;font-size:14px}
+.segs b{font-family:"Space Grotesk";font-size:26px;display:block}
+footer{font-size:13px;color:var(--mut)}
+</style>
+<section class="band sec" id="diagnosis" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Pilot diagnosis: three leaks, three fixes</h2>
+  <p class="lead">From the case pilot: about 4,000 eligible employees across 14 customers over eight weeks.</p>
+  <div class="diag">
+   <div class="leak"><strong>68% → 32%</strong><h3>The habit leak</h3><p>Over half of triers lapse. The Copilot lives in a separate chat window, starts from a blank prompt, and every answer must be re-checked.</p><div class="fix"><b>Fix:</b> proposals inside the screens people use, and source vs AI receipts on every answer.</div></div>
+   <div class="leak"><strong>32% → 14%</strong><h3>The delegation leak</h3><p>Fewer than half of weekly users let it act. One all-or-nothing permission treats a draft and a vendor record edit the same way.</p><div class="fix"><b>Fix:</b> authority borrowed from existing approval limits, and autonomy earned per workflow.</div></div>
+   <div class="leak"><strong>26%</strong><h3>The ownership leak</h3><p>A quarter quit at the final click. A blind "Are you sure?" asks them to own a change they can't see, check or undo.</p><div class="fix"><b>Fix:</b> a change request with before and after, source, named reviewer and a cancel window.</div></div>
+  </div>
+  <div class="segs">
+   <div><b>32%</b>Never tried it. Need a reason to start, inside their own screens.</div>
+   <div><b>36%</b>Tried and lapsed. Need answers they don't have to re-check.</div>
+   <div><b>18%</b>Weekly, lookups only (derived). Need a safe first action to delegate.</div>
+   <div><b>14%</b>Delegators. Need limits and a ledger, so IT keeps saying yes.</div>
+  </div>
+  <p class="q">Segments derived from the pilot funnel, assuming each stage is a subset of the one before.</p>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+ <div class="wrap">Prototype with sample data for the Prometheus 2027 Product Management Challenge (SIBM Pune) · Team Solvers, IIM Ranchi: Tanish Tyagi, Yash Rohra, Abhinav Srivastava. Pilot figures come from the case brief; all other data is illustrative.</div>
+</footer>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+</script>
+<style>@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=v=>v>=100000?'₹'+(v/100000).toFixed(v%100000?1:0)+' lakh':'₹'+(v/1000).toFixed(0)+'k';
+
+const D={mode:'new',flow:'review',cdown:0,added:[],rec:null,role:0,act:0,amt:120000,lst:'All',lq:'',sim:null};
+let S=JSON.parse(JSON.stringify(D));
+const hot=window.claude?.hot;
+
+/* ---------- hero prototype ---------- */
+const LEV=[
+ ['Proposed in context','It spots the contract mismatch on the record screen, so no blank prompt or separate chat.','Effort to start ↓'],
+ ['Before → after','Shows exactly which field changes, and nothing else.','Cost of error ↓'],
+ ['Source vs AI receipts','Contract text is marked as source; the summary is marked as AI-written.','Verify time ↓'],
+ ['Named reviewer from your limits','Vendor master changes are propose-only, so the Procurement Head signs off.','Personal exposure ↓'],
+ ['Track record','This workflow has matched people 44 times out of 47, with no critical misses.','Trust calibration ↑'],
+ ['Cancel window','The change waits 10 minutes before it commits, cancellable by anyone in the chain.','Cost of error ↓']];
+const OLDQ=['What exactly changes?','Where did this come from?','Who else checks this?','Can I undo it?'];
+let timer=null;
+function hero(){
+ $('m-new').setAttribute('aria-pressed',S.mode==='new');$('m-old').setAttribute('aria-pressed',S.mode==='old');
+ const t=$('terms');
+ if(S.flow==='committed'&&S.mode==='new'){t.textContent='Net 45';t.className='done'}else{t.textContent='Net 30';t.className='hl'}
+ if(S.mode==='old'){
+  $('pane').innerHTML=`<div class="chat"><div class="msg me">Update Acme's payment terms to match the new contract.</div><div class="msg bot">I've prepared the update for the vendor record of Acme Supplies Ltd.</div></div>
+  <div class="dlg"><b>Confirm action?</b><div class="q">This will update a vendor record.</div><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="pri" id="o-ok">Confirm</button><button id="o-no">Cancel</button></div></div>
+  <div class="notes">${OLDQ.map(q=>`<div>${q}</div>`).join('')}</div>`;
+  $('s-title').textContent='Today: a blind "Are you sure?"';
+  $('s-sub').textContent='The user asked for this change, but the dialog answers none of the questions they must own. This is where the pilot lost them.';
+  $('levers').innerHTML=`<li><span class="n">?</span><div><b>Four unanswered questions</b><small>No preview, no source, no second pair of eyes, no undo. All the risk sits with whoever clicks.</small></div></li><div class="stat"><strong>26%</strong>of pilot users quit at this final confirmation step.</div>`;
+  $('o-ok').onclick=$('o-no').onclick=()=>{S.mode='new';save();hero()};
+  return;
+ }
+ $('s-title').textContent='What changed at the moment of truth';
+ $('s-sub').textContent='Each numbered element answers a question that made 26% of pilot users quit at "Confirm".';
+ $('levers').innerHTML=LEV.map((l,i)=>`<li><span class="n">${i+1}</span><div><b>${l[0]}</b><small>${l[1]}</small><br><span class="tag t-src" style="margin-top:4px">${l[2]}</span></div></li>`).join('');
+ const st={review:'Draft ready. Nothing changes until it is reviewed.',sent:'Waiting for R. Mehta, Procurement Head.',window:`Approved by R. Mehta. Commits in ${S.cdown}s.`,committed:'Committed. Logged in the ledger with source and approver.',cancelled:'Cancelled in the window. Nothing changed; logged.'}[S.flow];
+ let acts='';
+ if(S.flow==='review')acts=`<button class="pri" id="f-send">Send to R. Mehta for review</button><button id="f-edit">Edit</button><button id="f-rej">Discard</button>`;
+ if(S.flow==='sent')acts=`<button class="pri" id="f-appr">Approve as R. Mehta (demo)</button><button id="f-back">Withdraw</button>`;
+ if(S.flow==='window')acts=`<button class="pri" id="f-cancel">Cancel change</button>`;
+ if(S.flow==='committed'||S.flow==='cancelled')acts=`<button id="f-reset">Run the demo again</button>`;
+ $('pane').innerHTML=`
+ <div class="sug"><span class="n">1</span><div><b>Copilot noticed a mismatch</b><div class="q">Contract_Acme_v3.pdf, signed 12 Nov, sets payment terms to Net 45. This record still says Net 30.</div></div></div>
+ <div class="cr">
+  <div class="crh"><span>Change request CR-1042</span><span class="tag t-risk">Affects payment timing</span></div>
+  <div class="row"><span class="n">2</span><div class="diff">Payment terms: <s>Net 30</s> → <b>Net 45</b><div class="q">No other field changes.</div></div></div>
+  <div class="row"><span class="n">3</span><div><span class="tag t-src">Source</span>Clause 4.2: "Payment shall be made within forty-five (45) days of invoice."<br><span class="tag t-ai">AI-written</span>Summary: aligns the record with the signed contract.</div></div>
+  <div class="row"><span class="n">4</span><div>Vendor master change: <b>propose only</b> at your level. Reviewer: <b>R. Mehta, Procurement Head</b>.</div></div>
+  <div class="row"><span class="n">5</span><div>Workflow track record: 44 of 47 drafts matched, 0 critical misses.</div></div>
+  <div class="row"><span class="n">6</span><div class="status" id="f-st">${st}</div></div>
+  <div class="acts">${acts}</div>
+ </div>`;
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('f-send',()=>{S.flow='sent';save();hero()});
+ on('f-edit',()=>{$('f-st').textContent='In the product, any field can be edited before sending. Try "Send for review".'});
+ on('f-rej',()=>{S.flow='review';save();hero()});
+ on('f-back',()=>{S.flow='review';save();hero()});
+ on('f-appr',()=>{S.flow='window';S.cdown=10;save();hero();tick()});
+ on('f-cancel',()=>{clearInterval(timer);S.flow='cancelled';log('Cancelled in window');save();hero()});
+ on('f-reset',()=>{S.flow='review';save();hero()});
+}
+function tick(){
+ clearInterval(timer);
+ timer=setInterval(()=>{S.cdown--; if(S.cdown<=0){clearInterval(timer);S.flow='committed';log('Committed');save();hero();return} const e=$('f-st'); if(e)e.textContent=`Approved by R. Mehta. Commits in ${S.cdown}s.`},1000);
+}
+function log(status){
+ const d=new Date();const tm=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ S.added.unshift({w:'Today '+tm,by:'You',wf:'Vendor master change',ch:'Acme Supplies: payment terms Net 30 → Net 45',src:'Contract_Acme_v3.pdf, cl. 4.2',ap:'R. Mehta',st:status});
+ ledger();
+}
+$('m-new').onclick=()=>{S.mode='new';save();hero()};
+$('m-old').onclick=()=>{S.mode='old';save();hero()};
+
+/* ---------- authority ---------- */
+const ROLES=[{n:'Procurement Executive',lim:200000,ap:'Procurement Head',apl:1000000},{n:'Procurement Head',lim:1000000,ap:'CFO',apl:5000000},{n:'Finance Manager',lim:500000,ap:'Finance Controller',apl:2000000}];
+const ACTS=['Purchase request','Route an internal ticket','Change vendor master data','Send a customer-facing email'];
+$('a-role').innerHTML=ROLES.map((r,i)=>`<option value="${i}">${r.n} (own limit ${inr(r.lim)})</option>`).join('');
+$('a-act').innerHTML=ACTS.map((a,i)=>`<option value="${i}">${a}</option>`).join('');
+function auth(){
+ const r=ROLES[S.role],a=+S.act,v=+S.amt,cap=r.lim/4;
+ $('a-role').value=S.role;$('a-act').value=a;$('a-amt').value=v;$('a-amtv').textContent=inr(v);
+ $('amtbox').style.display=a===0?'':'none';
+ let c,cls,why;
+ if(a===1){c='Auto-submit';cls='s-c';why='Ticket routing is frequent and fully reversible, so once promoted it runs without asking. Every routing is still logged.'}
+ else if(a===2){c='Propose only';cls='s-w';why=`Vendor master data is hard to reverse, so the Copilot only prepares a change request. Reviewer: ${r.n==='Procurement Head'?'CFO office':'Procurement Head'}.`}
+ else if(a===3){c='Draft only';cls='s-a';why='Customer-facing email cannot be unsent, so the Copilot drafts and you send it yourself.'}
+ else if(v<=cap){c='Auto-submit';cls='s-c';why=`Within the Copilot's cap of ${inr(cap)} (a quarter of your own limit), so it submits for you and logs it.`}
+ else if(v<=r.lim){c='You confirm';cls='s-w';why=`Above the Copilot's cap but within your own limit of ${inr(r.lim)}: you get a change request to confirm.`}
+ else if(v<=r.apl){c='Routed to '+r.ap;cls='s-w';why=`Above your limit, so it goes to the ${r.ap} through the existing approval chain (limit ${inr(r.apl)}).`}
+ else{c='Blocked';cls='s-x';why=`Above every limit in this chain (${inr(r.apl)}). The Copilot can prepare a summary, not a request.`}
+ $('a-chip').textContent=c;$('a-chip').className='chipbig '+cls;$('a-why').textContent=why;
+ if(a===0){
+  const mx=1500000,p=x=>Math.min(100,x/mx*100);
+  $('a-scale').innerHTML=`<div class="z" style="left:0;width:${p(cap)}%;background:var(--ok)"></div><div class="z" style="left:${p(cap)}%;width:${p(r.lim)-p(cap)}%;background:var(--warn);opacity:.7"></div><div class="z" style="left:${p(r.lim)}%;width:${p(r.apl)-p(r.lim)}%;background:var(--warn);opacity:.35"></div><div class="z" style="left:${p(r.apl)}%;width:${100-p(r.apl)}%;background:var(--pink);opacity:.5"></div><div class="m" style="left:calc(${p(v)}% - 1px)"></div><span class="lab" style="left:${Math.max(6,Math.min(94,p(v)))}%">${inr(v)}</span>`;
+  $('a-rules').innerHTML=[['Up to '+inr(cap),'Auto-submit'],[inr(cap)+' – '+inr(r.lim),'You confirm'],[inr(r.lim)+' – '+inr(r.apl),'Routed to '+r.ap],['Above '+inr(r.apl),'Blocked']].map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('');
+ }else{$('a-scale').innerHTML='';$('a-rules').innerHTML=''}
+}
+$('a-role').onchange=e=>{S.role=+e.target.value;save();auth()};
+$('a-act').onchange=e=>{S.act=+e.target.value;save();auth()};
+$('a-amt').oninput=e=>{S.amt=+e.target.value;save();auth()};
+
+/* ---------- track record ---------- */
+const REC0=[{w:'Update a record after a meeting',r:62,m:59,c:0,s:'probation'},{w:'Route an internal ticket',r:81,m:78,c:0,s:'promoted'},{w:'Purchase request under the limit',r:34,m:31,c:0,s:'probation'},{w:'Change vendor master data',r:47,m:44,c:0,s:'propose'}];
+function rec(){
+ if(!S.rec)S.rec=JSON.parse(JSON.stringify(REC0));
+ $('t-rec').tBodies[0].innerHTML=S.rec.map((x,i)=>{
+  const pct=x.r?Math.round(x.m/x.r*100):0,g1=x.r>=50,g2=pct>=90,g3=x.c===0,pass=g1&&g2&&g3;
+  const st=x.s==='promoted'?'<span class="st s-c">Promoted: auto-submit within limits</span>':x.s==='propose'?'<span class="st s-a">Propose only (hard to reverse)</span>':pass?'<span class="st s-w">Ready for manager sign-off</span>':'<span class="st s-a">Drafts only</span>';
+  const btn=x.s==='probation'?(pass?`<button class="sm pri" data-p="${i}">Sign off promotion</button>`:`<button class="sm" data-r="${i}">Simulate 10 runs</button>`):'';
+  const ck=(ok,t)=>ok?`<b>✓</b> ${t}`:`<em>✗</em> ${t}`;
+  return `<tr><td><b>${esc(x.w)}</b></td><td>${x.m} of ${x.r} matched (${pct}%)<div class="meter"><i style="width:${pct}%"></i></div></td><td class="ck">${ck(g1,x.r+'/50 runs')}<br>${ck(g2,pct+'% / 90%')}<br>${ck(g3,x.c+' critical')}</td><td>${st}</td><td>${btn}</td></tr>`}).join('');
+}
+$('t-rec').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.r!=null){const x=S.rec[+b.dataset.r];x.r+=10;x.m+=9}
+ if(b.dataset.p!=null){S.rec[+b.dataset.p].s='promoted'}
+ save();rec();
+};
+
+/* ---------- ledger ---------- */
+const L0=[
+ {w:'Today 09:12',by:'A. Iyer',wf:'Route an internal ticket',ch:'IT-4471 laptop request → Hardware queue',src:'Ticket form',ap:'Auto (promoted)',st:'Auto-submitted'},
+ {w:'Today 09:40',by:'S. Khan',wf:'Purchase request',ch:'PR for 400 cartons, ₹38,000',src:'Quote_Q-883.pdf',ap:'Auto (under cap)',st:'Auto-submitted'},
+ {w:'Today 10:05',by:'You',wf:'Update a record after a meeting',ch:'Lumen Logistics: next review date → 14 Jan',src:'Meeting notes, 10:00',ap:'You',st:'Committed'},
+ {w:'Yesterday 16:22',by:'R. Das',wf:'Purchase request',ch:'PR for pallet wrap, ₹1.6 lakh',src:'Quote_Q-871.pdf',ap:'Pending: Procurement Head',st:'Waiting for review'},
+ {w:'Yesterday 15:03',by:'M. Roy',wf:'Change vendor master data',ch:'Orbit Metals: bank branch code',src:'Vendor email, 14:51',ap:'R. Mehta',st:'Rejected'},
+ {w:'Yesterday 11:47',by:'A. Iyer',wf:'Purchase request',ch:'PR for labels, ₹72,000',src:'Quote_Q-866.pdf',ap:'A. Iyer',st:'Cancelled in window'},
+ {w:'Mon 17:30',by:'S. Khan',wf:'Update a record after a meeting',ch:'Brightway: contact person → P. Nair',src:'Meeting notes, Mon 16:00',ap:'S. Khan',st:'Committed'}];
+const SC={'Committed':'s-c','Auto-submitted':'s-c','Waiting for review':'s-w','Rejected':'s-x','Cancelled in window':'s-a'};
+function ledger(){
+ const all=[...S.added,...L0];
+ $('l-st').value=S.lst;$('l-q').value=S.lq;
+ const q=S.lq.trim().toLowerCase();
+ const rows=all.filter(x=>(S.lst==='All'||x.st===S.lst)&&(!q||Object.values(x).join(' ').toLowerCase().includes(q)));
+ $('t-led').tBodies[0].innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.w)}</td><td>${esc(x.by)}</td><td>${esc(x.wf)}</td><td>${esc(x.ch)}</td><td>${esc(x.src)}</td><td>${esc(x.ap)}</td><td><span class="st ${SC[x.st]||'s-a'}">${esc(x.st)}</span></td></tr>`).join(''):`<tr><td colspan="7">No entries match this filter.</td></tr>`;
+ const n=all.length,auto=all.filter(x=>x.st==='Auto-submitted').length,wait=all.filter(x=>x.st==='Waiting for review').length,canc=all.filter(x=>x.st==='Cancelled in window').length,rej=all.filter(x=>x.st==='Rejected').length;
+ $('l-kpis').innerHTML=[[n,'actions this week'],[auto,'auto-submitted within limits'],[wait,'waiting for review'],[canc+rej,'stopped by cancel or reject'],[Math.round((canc+rej)/n*100)+'%','stopped share (guardrail: under 5% at scale)']].map(k=>`<div><strong>${k[0]}</strong><span>${k[1]}</span></div>`).join('');
+}
+$('l-st').onchange=e=>{S.lst=e.target.value;save();ledger()};
+$('l-q').oninput=e=>{S.lq=e.target.value;save();ledger()};
+
+/* ---------- simulator ---------- */
+const SLD=[
+ {k:'rec',t:'Lapsed triers won back by in-flow proposals',min:0,max:60,st:1,d:36,f:v=>v+'%'},
+ {k:'grant',t:'Weekly users given an action permission',min:30,max:90,st:1,d:67,f:v=>v+'%'},
+ {k:'newrate',t:'Weekly delegation rate of newly enabled users',min:20,max:90,st:1,d:55,f:v=>v+'%'},
+ {k:'drop',t:'Drop-off at the confirm step after redesign',min:5,max:26,st:1,d:12,f:v=>v+'%'},
+ {k:'h1',t:'Hours saved a week per weekly user',min:.1,max:1.5,st:.1,d:.5,f:v=>v.toFixed(1)+' h'},
+ {k:'h2',t:'Extra hours a week per delegator',min:.2,max:3,st:.1,d:1,f:v=>v.toFixed(1)+' h'},
+ {k:'cost',t:'Loaded cost of an employee hour',min:300,max:3000,st:50,d:1000,f:v=>'₹'+v.toLocaleString('en-IN')}];
+if(!S.sim){S.sim={};SLD.forEach(s=>S.sim[s.k]=s.d)}
+$('sliders').innerHTML=SLD.map(s=>`<div class="sl"><label for="s-${s.k}">${s.t}<span id="v-${s.k}"></span></label><input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.st}"></div>`).join('')+`<button class="reset" id="s-reset">Reset to deck targets</button><p class="q">Pilot base: 4,000 eligible employees; 68% tried, 32% weekly, 14% with a permission, 26% confirm drop-off; 80% of today's permission holders delegate weekly (assumption).</p>`;
+function sim(){
+ const v=S.sim,E=4000;
+ SLD.forEach(s=>{$('s-'+s.k).value=v[s.k];$('v-'+s.k).textContent=s.f(+v[s.k])});
+ const wk0=32,pm0=14,ns0=pm0*.8,dr0=26;
+ const wk=Math.min(68,wk0+36*v.rec/100),pm=Math.max(pm0,wk*v.grant/100),ns=ns0+(pm-pm0)*v.newrate/100;
+ const hrs0=E*wk0/100*v.h1+E*ns0/100*v.h2,hrs=E*wk/100*v.h1+E*ns/100*v.h2;
+ const seat=h=>h*52/12*v.cost/E;
+ const up=(a,b)=>(b>=a?'+':'')+Math.round((b/a-1)*100)+'%';
+ $('outs').innerHTML=[
+  ['Weekly active users',wk.toFixed(0)+'%','from 32% today'],
+  ['North Star: weekly delegators',ns.toFixed(0)+'%','from '+ns0.toFixed(0)+'% today'],
+  ['Hours saved a week',Math.round(hrs).toLocaleString('en-IN'),up(hrs0,hrs)+' vs '+Math.round(hrs0).toLocaleString('en-IN')],
+  ['Value per seat a month','₹'+Math.round(seat(hrs)).toLocaleString('en-IN'),'from ₹'+Math.round(seat(hrs0)).toLocaleString('en-IN')]
+ ].map(o=>`<div><span>${o[0]}</span><div class="out">${o[1]}</div><em>${o[2]}</em></div>`).join('');
+ const rows=[['Tried in month 1',68,68],['Weekly at week 8',wk0,wk],['Have an action permission',pm0,pm],['Delegate weekly (North Star)',ns0,ns],['Finish actions they start',100-dr0,100-v.drop]];
+ $('fun').innerHTML=rows.map(r=>`<div class="fr"><span>${r[0]}</span><div class="bars"><div class="b now" style="width:${r[1]}%">${Math.round(r[1])}%</div><div class="b new" style="width:${r[2]}%">${Math.round(r[2])}%</div></div></div>`).join('');
+}
+SLD.forEach(s=>{$('s-'+s.k).oninput=e=>{S.sim[s.k]=+e.target.value;save();sim()}});
+$('s-reset').onclick=()=>{SLD.forEach(s=>S.sim[s.k]=s.d);save();sim()};
+
+/* ---------- state ---------- */
+function save(){}
+function all(){hero();auth();rec();ledger();sim()}
+function start(d){
+ if(d&&d.S)S=Object.assign(JSON.parse(JSON.stringify(D)),d.S);
+ if(!S.sim){S.sim={};SLD.forEach(s=>S.sim[s.k]=s.d)}
+ if(S.flow==='window'){S.flow='sent'}
+ all();
+}
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
